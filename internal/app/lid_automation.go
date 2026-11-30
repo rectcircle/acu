@@ -31,6 +31,7 @@ type lidAutomation struct {
 	authRequested     bool
 	lastAngle         float64
 	angleKnown        bool
+	sessionLocked     bool
 }
 
 func newLidAutomation(enabled bool, threshold float64) *lidAutomation {
@@ -59,7 +60,7 @@ func (a *lidAutomation) observe(
 	canProtect bool,
 	protectionActive bool,
 ) lidAction {
-	if !a.enabled {
+	if !a.enabled || a.sessionLocked {
 		return lidActionNone
 	}
 	angleChanged := !a.angleKnown ||
@@ -107,6 +108,13 @@ func (a *lidAutomation) observe(
 	}
 	a.protectionOwned = true
 	return lidActionProtect
+}
+
+func (a *lidAutomation) observeSessionLock(locked bool) {
+	a.sessionLocked = locked
+	if locked {
+		a.suppressUntilReopened()
+	}
 }
 
 func (a *lidAutomation) suppressUntilReopened() {

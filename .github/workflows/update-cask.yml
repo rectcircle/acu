@@ -36,11 +36,12 @@ jobs:
           archive="ACU-${RELEASE_TAG#v}-macos-universal.tar.gz"
           sha256=$(sha256sum "build/$archive" | awk '{ print $1 }')
           ./scripts/update-cask.sh "$RELEASE_TAG" "$sha256"
-          git add Casks/acu.rb
+          python3 scripts/sync-release-build.py "build/$archive" "$RELEASE_TAG"
+          git add Casks/acu.rb resources/Info.plist
           if git diff --cached --quiet; then
             exit 0
           fi
           git -c user.name=github-actions[bot] \
               -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
-              commit -m "chore(homebrew): update acu to ${RELEASE_TAG#v}"
+              commit -m "chore(release): sync Cask and build for ${RELEASE_TAG#v}"
           git push origin HEAD:main

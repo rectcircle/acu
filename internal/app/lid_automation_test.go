@@ -222,3 +222,24 @@ func TestLidAutomationSuppressesLockedSessionUntilFullyReopened(t *testing.T) {
 		t.Fatalf("expected protection after a new close cycle, got %v", action)
 	}
 }
+
+func TestLidAutomationDoesNotRearmWhileSessionLocked(t *testing.T) {
+	automation := newLidAutomation(true, 45)
+	start := time.Unix(600, 0)
+	automation.observeSessionLock(true)
+	// Opening the lid during a system lock must not rearm a later close.
+	for i, angle := range []float64{70, 30, 30} {
+		if action := automation.observe(start.Add(time.Duration(i)*3*time.Second), angle, false, true, false); action != lidActionNone {
+			t.Fatalf("locked session triggered action: %v", action)
+		}
+	}
+	automation.observeSessionLock(false)
+	if action := automation.observe(start.Add(10*time.Second), 30, false, true, false); action != lidActionNone {
+		t.Fatalf("unlock with closed lid triggered action: %v", action)
+	}
+	automation.observe(start.Add(11*time.Second), 70, false, true, false)
+	automation.observe(start.Add(12*time.Second), 30, false, true, false)
+	if action := automation.observe(start.Add(12*time.Second+lidStableDelay), 30, false, true, false); action != lidActionProtect {
+		t.Fatalf("new close after unlocked reopen did not trigger protection: %v", action)
+	}
+}

@@ -94,6 +94,9 @@ Release 使用 GITHUB_TOKEN 公开不会触发另一工作流，因此它显式�
 
 Homebrew 单独失败时，手动执行 Update Homebrew Cask 工作流，填写已公开的 tag。
 该任务重新核验四资产，再更新 Cask；不会公开草稿或重新构建。旧版本不会降级 Cask。
+同一次自动提交会从已校验归档读取实际 `CFBundleVersion`，同步到源码 `resources/Info.plist`；
+仅在源码版本与发布版本一致且构建号不倒退时同步，避免旧版本恢复覆盖后续开发。
+CI 构建号仍使用 Release 工作流的 `github.run_number`，草稿构建不回写源码。
 不要重新执行 Release 发布入口修复已公开版本。
 
 ## 验证范围

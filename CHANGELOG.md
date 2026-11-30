@@ -5,6 +5,22 @@
 This file records notable changes to ACU. Every release includes both Chinese
 and English notes.
 
+## [0.1.13] - 2026-11-30
+
+### 修复
+
+- 移除菜单栏图标的悬浮提示，避免模拟锁屏后残留“ACU”提示。
+- 系统锁定期间暂停合盖自动化，解锁后需重新满足开盖条件才能布防。
+- 合盖和蓝牙自动开启保护时，预检失败仅记录日志，不再请求权限或弹窗；手动开启仍保留失败说明。
+- 正式发布后的 Cask 自动提交同步实际产物构建号到源码，避免 `CFBundleVersion` 长期停留在旧值。
+
+### Fixed
+
+- Remove the menu bar tooltip to prevent a lingering “ACU” hint after simulated locking.
+- Pause lid automation while the system session is locked and require the lid-open condition after unlock before rearming.
+- Log preflight failures for automatic lid and Bluetooth protection without permission prompts or alerts; retain failure explanations for manual activation.
+- Sync the published build number back to source in the post-publication Cask commit so `CFBundleVersion` does not remain stale.
+
 ## [0.1.12] - 2026-11-15
 
 ### 修复

@@ -832,10 +832,10 @@ int acu_init_menu(void) {
             statusIcon.size = NSMakeSize(18.0, 18.0);
             gStatusItem.button.image = statusIcon;
             gStatusItem.button.imagePosition = NSImageOnly;
-            gStatusItem.button.toolTip = @"ACU";
         } else {
             gStatusItem.button.title = @"ACU";
         }
+        gStatusItem.button.accessibilityLabel = @"ACU";
         NSMenu *menu = [NSMenu new];
         menu.delegate = gMenuTarget;
         gStateItem = [[NSMenuItem alloc] initWithTitle:@"" action:nil keyEquivalent:@""];

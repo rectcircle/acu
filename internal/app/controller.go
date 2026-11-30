@@ -272,9 +272,7 @@ func (c *Controller) observeBluetoothConnection(
 	switch c.bluetoothPresence.observe(now, connected, protectionActive) {
 	case bluetoothPresenceProtect:
 		slog.Info("bluetooth departure triggered protection")
-		if !macos.SessionLocked() {
-			c.enable(0)
-		}
+		c.enableProtection(0, false)
 	case bluetoothPresenceConnect:
 		macos.ConnectBluetoothDevice(address)
 	}
@@ -337,6 +335,10 @@ func (c *Controller) pollLidAutomation(now time.Time) {
 	if !c.lidAutomation.enabled {
 		return
 	}
+	c.lidAutomation.observeSessionLock(macos.SessionLocked())
+	if c.lidAutomation.sessionLocked {
+		return
+	}
 	angle, ok := macos.ReadLidAngle()
 	if !ok {
 		return
@@ -370,7 +372,7 @@ func (c *Controller) pollLidAutomation(now time.Time) {
 	) {
 	case lidActionProtect:
 		slog.Info("lid automation triggered protection")
-		c.enable(0)
+		c.enableProtection(0, false)
 		if c.child == nil && !c.pendingProtection {
 			c.lidAutomation.protectionFailed()
 		}
@@ -392,16 +394,33 @@ func (c *Controller) checkLidAutomationPreflight() {
 }
 
 func (c *Controller) enable(timeoutSeconds int) {
+	c.enableProtection(timeoutSeconds, true)
+}
+
+func (c *Controller) enableProtection(timeoutSeconds int, manual bool) {
+	// Automatic attempts are best effort: a locked session or unavailable
+	// permission should not leave a modal alert waiting after unlock.
+	if !manual {
+		if macos.SessionLocked() {
+			slog.Info("automatic protection skipped: session locked")
+			return
+		}
+	}
 	if c.child != nil {
 		if c.child.mode == guardianModeKeepAwake {
-			c.upgradeToProtection(timeoutSeconds)
+			c.upgradeToProtection(timeoutSeconds, manual)
 		}
 		return
 	}
-	macos.SetMenuState(text("state.preflighting"))
+	if manual {
+		macos.SetMenuState(text("state.preflighting"))
+	}
 
-	if failures := macos.Preflight(true); failures != 0 {
+	if failures := macos.Preflight(manual); failures != 0 {
 		slog.Warn("protection preflight failed", "failures", uint32(failures))
+		if !manual {
+			return
+		}
 		macos.SetMenuState(text("state.start_failed"))
 		macos.ShowPreflightAlert(
 			text("alert.protection_enable_failed.title"),
@@ -413,14 +432,17 @@ func (c *Controller) enable(timeoutSeconds int) {
 	c.startProtection(timeoutSeconds)
 }
 
-func (c *Controller) upgradeToProtection(timeoutSeconds int) {
+func (c *Controller) upgradeToProtection(timeoutSeconds int, manual bool) {
 	if c.pendingProtection {
 		return
 	}
 	macos.SetMenuState(text("state.preflighting_protection"))
-	if failures := macos.Preflight(true); failures != 0 {
+	if failures := macos.Preflight(manual); failures != 0 {
 		slog.Warn("protection preflight failed", "failures", uint32(failures))
 		macos.SetMenuState(text("state.keep_awake_active"))
+		if !manual {
+			return
+		}
 		macos.ShowPreflightAlert(
 			text("alert.protection_enable_failed.title"),
 			preflightMessage(failures),
