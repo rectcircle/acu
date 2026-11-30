@@ -119,7 +119,7 @@ def downloads(tag, assets, notes_only=False):
         for i, p in enumerate(proxies[:2], 1))
     section = ('<div class="download-mirror" lang="zh-CN" aria-label="国内下载">'
                f'<p>GitHub 下载慢？试试社区加速 · v{html.escape(version)}<br>{accelerated}</p>'
-               '<details><summary>SHA-256</summary><code>' + html.escape(dmg['sha256']) + '</code></details></div>')
+               '<p class="download-checksum">SHA-256: <code>' + html.escape(dmg['sha256']) + '</code></p></div>')
     index = ROOT / 'website/index.html'
     content = index.read_text()
     content, count = re.subn(r'<!-- DOWNLOADS:START -->.*?<!-- DOWNLOADS:END -->',

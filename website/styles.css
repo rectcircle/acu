@@ -2532,11 +2532,20 @@ html[lang="en"] .departure-actions {
   }
 }
 
-.install-copy > .download-mirror { margin: 1.25rem 0; color: var(--muted); font-size: .875rem; line-height: 1.8; }
+.install-copy > .download-mirror {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.5;
+}
 .download-mirror p { margin: 0; }
 .download-mirror a { color: var(--accent); text-underline-offset: .2em; }
 .download-mirror a:hover { color: var(--ink); }
-.download-mirror details { margin-top: .25rem; }
-.download-mirror summary { cursor: pointer; width: fit-content; padding: 0; color: inherit; font-size: .75rem; text-decoration: underline; text-underline-offset: .2em; }
-.download-mirror code { display: block; max-width: 100%; margin-top: .4rem; overflow-wrap: anywhere; font-size: .75rem; line-height: 1.6; user-select: all; }
+.download-mirror .download-checksum {
+  margin-top: 6px;
+  font-size: .75rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.download-mirror code { font: inherit; user-select: all; }
 html[lang="en"] .download-mirror { display: none; }
