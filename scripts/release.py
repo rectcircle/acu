@@ -113,11 +113,13 @@ def downloads(tag, assets, notes_only=False):
             print('Skipping website downgrade')
             return
     target.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
-    section = ('<section class="release-downloads" aria-label="Downloads">'
-               f'<h3>ACU {html.escape(version)} · 下载 / Downloads</h3><p>{html.escape(warning)}</p>'
-               '<div class="download-table-scroll"><table><thead><tr>' + ''.join('<th scope="col">' + html.escape(h) + '</th>' for h in headers) +
-               '</tr></thead><tbody>' + ''.join(html_rows) + '</tbody></table></div>'
-               '<details><summary>SHA-256</summary><pre>' + html.escape(hashes) + '</pre></details></section>')
+    dmg = next(a for a in manifest['assets'] if a['name'].endswith('.dmg'))
+    accelerated = ' · '.join(
+        f'<a href="{html.escape(p["prefix"] + dmg["url"], quote=True)}" target="_blank" rel="noopener noreferrer">加速下载 {i}</a>'
+        for i, p in enumerate(proxies[:2], 1))
+    section = ('<div class="download-mirror" lang="zh-CN" aria-label="国内下载">'
+               f'<p>GitHub 下载慢？试试社区加速 · v{html.escape(version)}<br>{accelerated}</p>'
+               '<details><summary>SHA-256</summary><code>' + html.escape(dmg['sha256']) + '</code></details></div>')
     index = ROOT / 'website/index.html'
     content = index.read_text()
     content, count = re.subn(r'<!-- DOWNLOADS:START -->.*?<!-- DOWNLOADS:END -->',

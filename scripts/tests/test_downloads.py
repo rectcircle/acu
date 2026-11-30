@@ -42,7 +42,10 @@ class DownloadsTests(unittest.TestCase):
         self.assertEqual(len(manifest['assets']), 4)
         page = (self.root / 'website/index.html').read_text()
         for asset in manifest['assets']:
-            self.assertIn('https://proxy.example/' + asset['url'], page)
+            if asset['name'].endswith('.dmg'):
+                self.assertIn('https://proxy.example/' + asset['url'], page)
+            else:
+                self.assertNotIn(asset['url'], page)
             if not asset['name'].endswith('.sha256'):
                 self.assertIn(asset['sha256'], (self.root / 'assets-release-notes.md').read_text())
 

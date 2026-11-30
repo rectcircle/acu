@@ -11,7 +11,7 @@ gh workflow run release.yml --ref main -f version=vX.Y.Z
 ```
 
 社区加速前缀集中维护于 `website/download-proxies.json`，链接由原始 GitHub URL 拼接。
-官网 `downloads.json` 和 HTML 下载表格由同一脚本生成，不依赖访客实时请求 GitHub API；无 JavaScript 时仍可下载。
+官网 `downloads.json` 和 HTML 中文精简下载入口由同一脚本生成，不依赖访客实时请求 GitHub API；中文入口仅展示两个 DMG 社区链接和 SHA-256；无 JavaScript 时仍可下载。
 只接受公开正式版本并完整校验四资产，旧版本不会覆盖官网新版本；草稿不更新官网。
 
 ## 失败恢复

@@ -77,7 +77,7 @@ Cloudflare 的 SSL/TLS 加密模式使用 **Full (strict)**；如区域内其他
 ## 下载版本同步
 
 `website/downloads.json` 保存最近同步的公开正式版、四个资产的原始地址、大小和 SHA-256。
-`scripts/release.py downloads` 在验证资产后生成清单及 `index.html` 静态下载表格，并更新 DMG 主按钮。
+`scripts/release.py downloads` 在验证资产后生成清单及 `index.html` 中文精简下载入口，并更新 DMG 主按钮。
 社区加速前缀统一配置在 `website/download-proxies.json`；更换后重新运行生成命令并提交。
 发布后的自动提交进入 main，触发既有 Netlify Git 部署。访客不需要访问 GitHub API，JavaScript 禁用时仍可使用下载表格。
 旧版本恢复不会让官网降级；生成或部署失败时官网保留此前版本，可单独重试。
