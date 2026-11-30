@@ -52,18 +52,10 @@ jobs:
           fi
 
       - name: Extract release notes
-        env:
-          QUARK_SHARE_URL: ${{ vars.QUARK_SHARE_URL }}
-          QUARK_SHARE_CODE: ${{ vars.QUARK_SHARE_CODE }}
         run: |
           mkdir -p build
           ./scripts/extract-release-notes.sh "$RELEASE_TAG" \
             > build/release-notes.md
-          if [ -n "$QUARK_SHARE_URL" ]; then
-            printf '\n国内下载 / China mirror: %s\n提取码 / Code: %s\n' \
-              "$QUARK_SHARE_URL" "$QUARK_SHARE_CODE" >> build/release-notes.md
-            printf '正式发布后同步；镜像失败时请使用 GitHub 下载。 / Synced after publication; use GitHub if mirroring fails.\n' >> build/release-notes.md
-          fi
 
       - name: Test
         run: |
@@ -157,7 +149,7 @@ jobs:
 
       - name: Download and verify the reviewed release assets
         run: |
-          python3 scripts/quark-release.py verify "$RELEASE_TAG" --draft --output build
+          python3 scripts/release.py verify "$RELEASE_TAG" --draft --output build
 
       - name: Publish the reviewed release
         run: |
@@ -170,14 +162,7 @@ jobs:
             latest=false
           fi
           gh release edit "$RELEASE_TAG" --draft=false --latest="$latest"
-
-  mirror-quark:
-    needs: publish
-    uses: ./.github/workflows/mirror-quark.yml
-    with:
-      tag: ${{ inputs.version }}
-    secrets:
-      QUARK_AUTH: ${{ secrets.QUARK_AUTH }}
+          python3 scripts/release.py downloads "$RELEASE_TAG" --assets build --notes-only
 
   update-cask:
     needs: publish

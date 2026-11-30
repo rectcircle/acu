@@ -2532,19 +2532,11 @@ html[lang="en"] .departure-actions {
   }
 }
 
-/* A compact domestic mirror hint in the left installation column. */
-.install-copy > .download-mirror {
-  margin-top: 16px;
-  font-size: 12px;
-  line-height: 1.9;
-  color: var(--muted);
-}
-.download-mirror a {
-  color: #b9c9d2;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.download-mirror a:hover { color: var(--ink); }
-.download-mirror code { font: inherit; }
-.download-mirror [hidden],
-html[lang="en"] .download-mirror { display: none; }
+.release-downloads { margin: 1.5rem 0; min-width: 0; }
+.release-downloads p { font-size: .875rem; line-height: 1.6; }
+.download-table-scroll { overflow-x: auto; }
+.release-downloads table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.release-downloads th, .release-downloads td { padding: .65rem; text-align: left; border-bottom: 1px solid var(--line, #ddd); }
+.release-downloads th[scope="row"] { overflow-wrap: anywhere; font-weight: 500; }
+.release-downloads td { white-space: nowrap; }
+.release-downloads pre { overflow-x: auto; font-size: .875rem; }

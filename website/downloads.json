@@ -1,0 +1,30 @@
+{
+  "version": "0.1.13",
+  "releaseUrl": "https://github.com/rectcircle/acu/releases/tag/v0.1.13",
+  "assets": [
+    {
+      "name": "ACU-0.1.13-macos-universal.dmg",
+      "url": "https://github.com/rectcircle/acu/releases/download/v0.1.13/ACU-0.1.13-macos-universal.dmg",
+      "sha256": "56b7d9ff109a1f3e2192ca71776ec998156e5741c2c9caff64b15d8ab3e5e866",
+      "size": 5504569
+    },
+    {
+      "name": "ACU-0.1.13-macos-universal.dmg.sha256",
+      "url": "https://github.com/rectcircle/acu/releases/download/v0.1.13/ACU-0.1.13-macos-universal.dmg.sha256",
+      "sha256": "a94c9a72c313d1b6e3d02e93cfc9f4f4d6c67568bf3e6591b489d38e6b42a2f6",
+      "size": 97
+    },
+    {
+      "name": "ACU-0.1.13-macos-universal.tar.gz",
+      "url": "https://github.com/rectcircle/acu/releases/download/v0.1.13/ACU-0.1.13-macos-universal.tar.gz",
+      "sha256": "f501005d00c119423ee3e2a7af7137c1b773309c2b53d59023b61b6d33ae8c19",
+      "size": 5080875
+    },
+    {
+      "name": "ACU-0.1.13-macos-universal.tar.gz.sha256",
+      "url": "https://github.com/rectcircle/acu/releases/download/v0.1.13/ACU-0.1.13-macos-universal.tar.gz.sha256",
+      "sha256": "0fe96345540daec95e51cc2e27f38e43906e808d1472bfc1e0bfe717b6e01b5f",
+      "size": 100
+    }
+  ]
+}
