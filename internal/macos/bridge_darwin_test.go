@@ -25,6 +25,18 @@ func TestKeepAwakePersistenceRoundTrip(t *testing.T) {
 	}
 }
 
+func TestIdleDimmingPersistenceRoundTrip(t *testing.T) {
+	original := IdleDimmingEnabled()
+	t.Cleanup(func() {
+		SetIdleDimmingEnabled(original)
+	})
+
+	SetIdleDimmingEnabled(!original)
+	if got := IdleDimmingEnabled(); got == original {
+		t.Fatalf("persisted idle dimming = %v, want %v", got, !original)
+	}
+}
+
 // This touches real recovery records and therefore belongs to manual smoke tests.
 func TestRestorePersistedPowerSettingsWithoutState(t *testing.T) {
 	if os.Getenv("ACU_SMOKE") != "1" {

@@ -294,6 +294,7 @@ func Run(conn *ipc.Conn, cfg config.Config) (runErr error) {
 				// 并调暗屏幕，重检缩窄竞态窗口（残余窗口由 C 侧 mutex 保护快照原子性）
 				if machine.State() == StateProtected &&
 					!powerSaved &&
+					macos.IdleDimmingEnabled() &&
 					time.Since(lastActivity) >= idleTimeout {
 					powerSaved = macos.SavePowerSettings()
 					if powerSaved {

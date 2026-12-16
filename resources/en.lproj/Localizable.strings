@@ -14,6 +14,7 @@
 "menu.shield_background" = "Simulated Lock Screen Background";
 "menu.background.system" = "Current System Background (Generated Wallpapers Unsupported)";
 "menu.background.black" = "Black";
+"menu.idle_dimming" = "Auto-Dim Displays While Locked";
 "menu.lid_automation" = "Half-Closed Lid Auto Protection";
 "menu.lid_automation.sensor_unavailable" = "Half-Closed Lid Auto Protection (Sensor Unavailable)";
 "menu.lid_angle" = "Half-Closed Lid Trigger Angle";

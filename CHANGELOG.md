@@ -5,6 +5,18 @@
 This file records notable changes to ACU. Every release includes both Chinese
 and English notes.
 
+## [0.1.14] - 2026-12-16
+
+### 新增与修复
+
+- 新增菜单开关“模拟锁屏时自动调暗屏幕”，默认开启并持久化；关闭后模拟锁屏期间不再在空闲 15 秒后自动调暗屏幕。
+- 修复外接显示器在调暗后断开或系统真锁屏退出导致亮度未恢复时，重新连接显示器或系统解锁后未自动补恢复的问题：主进程现监听显示器重配置与系统解锁事件，在非保护模式下带防抖重试自动恢复挂起的亮度记录。
+
+### Added and Fixed
+
+- Add a persisted menu toggle “Auto-Dim Displays While Locked” (enabled by default); when disabled, simulated lock screen protection no longer dims displays after 15 seconds of inactivity.
+- Fix pending external display brightness not recovering after reconnecting a display or unlocking macOS when an earlier dim cycle could not restore before disconnect or system lock; the controller now listens for display reconfiguration and unlock events to automatically restore pending records with debounced retries outside protection mode.
+
 ## [0.1.13] - 2026-11-30
 
 ### 修复

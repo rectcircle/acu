@@ -381,6 +381,27 @@ func RestorePersistedPowerSettings() bool {
 	return C.acu_restore_persisted_power_settings() != 0
 }
 
+// HasPersistedPowerSettings reports whether persisted dimmed display records
+// are waiting to be restored.
+func HasPersistedPowerSettings() bool {
+	return C.acu_has_persisted_power_settings() != 0
+}
+
+// IdleDimmingEnabled reports whether Guardian should dim displays after idle
+// time during simulated lock screen protection.
+func IdleDimmingEnabled() bool {
+	return C.acu_idle_dimming_enabled() != 0
+}
+
+// SetIdleDimmingEnabled updates the idle display dimming preference.
+func SetIdleDimmingEnabled(enabled bool) {
+	value := C.int(0)
+	if enabled {
+		value = 1
+	}
+	C.acu_set_idle_dimming_enabled(value)
+}
+
 // DDCChecksum computes the DDC/CI XOR checksum over data with the given base.
 func DDCChecksum(base uint8, data []byte) uint8 {
 	if len(data) == 0 {

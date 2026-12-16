@@ -20,8 +20,12 @@ import (
 type guardianMode string
 
 const (
-	guardianModeProtection guardianMode = "protection"
-	guardianModeKeepAwake  guardianMode = "keep_awake"
+	guardianModeProtection    guardianMode = "protection"
+	guardianModeKeepAwake     guardianMode = "keep_awake"
+	powerRestoreDebounceDelay              = time.Second
+	powerRestoreRetryDelay                 = 2 * time.Second
+	powerRestoreMaxAttempts                = 3
+	sessionUnlockedEvent                   = "com.apple.screenIsUnlocked"
 )
 
 type guardianProcess struct {
@@ -55,6 +59,8 @@ type Controller struct {
 	bluetoothStatus                 string
 	bluetoothDisconnectWatchAddress string
 	bluetoothDisconnectWatchActive  bool
+	powerRestoreAttempts            int
+	powerRestoreReason              string
 }
 
 func Run() (runErr error) {
@@ -127,6 +133,25 @@ func (c *Controller) loop() {
 	var bluetoothGraceElapsed <-chan time.Time
 	var bluetoothConnectedSince time.Time
 	var bluetoothStableElapsed <-chan time.Time
+	var powerRestoreTimer *time.Timer
+	var powerRestoreCh <-chan time.Time
+	defer func() {
+		if powerRestoreTimer != nil {
+			powerRestoreTimer.Stop()
+		}
+	}()
+	schedulePowerRestore := func(delay time.Duration, reason string, attempts int) {
+		if !c.shouldSchedulePowerRestore() || !macos.HasPersistedPowerSettings() {
+			return
+		}
+		c.powerRestoreReason = reason
+		c.powerRestoreAttempts = attempts
+		if powerRestoreTimer != nil {
+			powerRestoreTimer.Stop()
+		}
+		powerRestoreTimer = time.NewTimer(delay)
+		powerRestoreCh = powerRestoreTimer.C
+	}
 	for {
 		if lostSince := c.bluetoothPresence.lostSince; lostSince != bluetoothLostSince {
 			bluetoothLostSince = lostSince
@@ -190,11 +215,36 @@ func (c *Controller) loop() {
 				c.bluetoothPresence.lastConnectTry = time.Time{}
 				c.bluetoothPresence.connectedSince = time.Time{}
 				c.pollBluetoothPresence(time.Now())
+				schedulePowerRestore(powerRestoreDebounceDelay, "protection_ended", powerRestoreMaxAttempts)
 			}
 		case now := <-lidTicker.C:
 			c.pollLidAutomation(now)
-		case <-macos.SessionLockEvents():
+		case source := <-macos.SessionLockEvents():
 			c.lidAutomation.suppressUntilReopened()
+			if source == sessionUnlockedEvent {
+				schedulePowerRestore(powerRestoreDebounceDelay, "session_unlock", powerRestoreMaxAttempts)
+			}
+		case <-macos.PowerReconfigureEvents():
+			schedulePowerRestore(powerRestoreDebounceDelay, "display_reconfiguration", powerRestoreMaxAttempts)
+		case <-powerRestoreCh:
+			powerRestoreCh = nil
+			if !c.shouldSchedulePowerRestore() || c.powerRestoreAttempts <= 0 {
+				c.powerRestoreAttempts = 0
+				continue
+			}
+			if macos.RestorePersistedPowerSettings() {
+				slog.Info("persisted dimmed displays restored", "reason", c.powerRestoreReason)
+				c.powerRestoreAttempts = 0
+				continue
+			}
+			c.powerRestoreAttempts--
+			slog.Warn("persisted dimmed displays still pending",
+				"reason", c.powerRestoreReason,
+				"retries_remaining", c.powerRestoreAttempts)
+			if c.powerRestoreAttempts > 0 {
+				powerRestoreTimer = time.NewTimer(powerRestoreRetryDelay)
+				powerRestoreCh = powerRestoreTimer.C
+			}
 		case <-sessionLockTicker.C:
 			if c.lidAutomation.enabled && macos.SessionLocked() {
 				c.lidAutomation.suppressUntilReopened()
@@ -758,6 +808,15 @@ func (c *Controller) shouldRestoreKeepAwake() bool {
 		c.child == nil &&
 		!c.quitWhenDisabled &&
 		!c.pendingProtection
+}
+
+func (c *Controller) isProtectionActive() bool {
+	return c.pendingProtection ||
+		(c.child != nil && c.child.mode == guardianModeProtection)
+}
+
+func (c *Controller) shouldSchedulePowerRestore() bool {
+	return !c.isProtectionActive() && !c.quitWhenDisabled
 }
 
 func startGuardian(

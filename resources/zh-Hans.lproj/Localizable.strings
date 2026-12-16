@@ -14,6 +14,7 @@
 "menu.shield_background" = "模拟锁屏背景";
 "menu.background.system" = "当前系统背景（不支持生成式墙纸）";
 "menu.background.black" = "纯黑";
+"menu.idle_dimming" = "模拟锁屏时自动调暗屏幕";
 "menu.lid_automation" = "半合盖自动保护";
 "menu.lid_automation.sensor_unavailable" = "半合盖自动保护（传感器不可用）";
 "menu.lid_angle" = "半合盖触发角度";

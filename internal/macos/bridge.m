@@ -50,6 +50,7 @@ static NSMenuItem *gTestProtectionMenuItem;
 static NSMenuItem *gDiagnosticsMenuItem;
 static NSArray<NSMenuItem *> *gLidAngleMenuItems;
 static NSArray<NSMenuItem *> *gShieldBackgroundMenuItems;
+static NSMenuItem *gIdleDimmingMenuItem;
 static NSMenuItem *gHotKeyRootItem;
 static NSArray<NSMenuItem *> *gHotKeyMenuItems;
 static NSMutableArray<NSPanel *> *gShieldWindows;
@@ -77,6 +78,8 @@ static const NSInteger ACUShieldStatusTag = 1001;
 static NSString *const ACUHotKeyPreferenceKey = @"ACUGlobalHotKeyPreset";
 static NSString *const ACUShieldBackgroundPreferenceKey =
     @"ACUShieldBackgroundStyle";
+static NSString *const ACUIdleDimmingEnabledKey =
+    @"ACUIdleDimmingEnabled";
 static NSString *const ACUShieldVerticalConstraintIdentifier =
     @"ACUShieldVerticalConstraint";
 static NSString *const ACULidAutomationEnabledKey =
@@ -235,9 +238,11 @@ typedef NS_ENUM(NSInteger, ACUShieldBackgroundStyle) {
 
 static BOOL initialize_lid_angle_sensor(void);
 static void update_lid_automation_menu(void);
+static void update_idle_dimming_menu(void);
 static void update_launch_at_login_menu(void);
 static void update_bluetooth_presence_menu(void);
 static void update_bluetooth_device_menu(void);
+static void register_power_reconfiguration_callback(void);
 static NSString *localized(NSString *key);
 
 static NSString *application_version_text(void) {
@@ -418,6 +423,37 @@ static void update_shield_background_menu(void) {
     for (NSMenuItem *item in gShieldBackgroundMenuItems) {
         item.state = item.tag == style ? NSControlStateValueOn
                                        : NSControlStateValueOff;
+    }
+}
+
+static BOOL idle_dimming_enabled(void) {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    [defaults synchronize];
+    id stored = [defaults objectForKey:ACUIdleDimmingEnabledKey];
+    return stored == nil ? YES : [stored boolValue];
+}
+
+static void update_idle_dimming_menu(void) {
+    if (gIdleDimmingMenuItem == nil) {
+        return;
+    }
+    gIdleDimmingMenuItem.state = idle_dimming_enabled()
+        ? NSControlStateValueOn
+        : NSControlStateValueOff;
+}
+
+int acu_idle_dimming_enabled(void) {
+    @autoreleasepool {
+        return idle_dimming_enabled() ? 1 : 0;
+    }
+}
+
+void acu_set_idle_dimming_enabled(int enabled) {
+    @autoreleasepool {
+        NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+        [defaults setBool:enabled != 0 forKey:ACUIdleDimmingEnabledKey];
+        [defaults synchronize];
+        update_idle_dimming_menu();
     }
 }
 
@@ -660,6 +696,7 @@ static void show_launch_at_login_error(NSString *action, NSError *error) {
 - (void)toggleBluetoothPresence:(id)sender;
 - (void)selectBluetoothPresenceDevice:(id)sender;
 - (void)selectShieldBackground:(id)sender;
+- (void)toggleIdleDimming:(id)sender;
 - (void)selectHotKey:(id)sender;
 - (void)openWebsite:(id)sender;
 - (void)quit:(id)sender;
@@ -674,6 +711,7 @@ static void show_launch_at_login_error(NSString *action, NSError *error) {
     gDiagnosticsMenuItem.hidden = !showAdvancedItems;
     update_launch_at_login_menu();
     update_bluetooth_device_menu();
+    update_idle_dimming_menu();
 }
 - (void)enable:(id)sender {
     (void)sender;
@@ -777,6 +815,10 @@ static void show_launch_at_login_error(NSString *action, NSError *error) {
             forKey:ACUShieldBackgroundPreferenceKey];
     update_shield_background_menu();
 }
+- (void)toggleIdleDimming:(id)sender {
+    (void)sender;
+    acu_set_idle_dimming_enabled(idle_dimming_enabled() ? 0 : 1);
+}
 - (void)selectHotKey:(id)sender {
     ACUHotKeyPreset preset = (ACUHotKeyPreset)[sender tag];
     ACUHotKeyPreset previous = (ACUHotKeyPreset)gCurrentHotKeyPreset;
@@ -807,6 +849,7 @@ int acu_init_menu(void) {
         [NSApplication sharedApplication];
         [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
         start_session_lock_observer();
+        register_power_reconfiguration_callback();
         gBluetoothConnectObserver = [ACUBluetoothDisconnectObserver new];
         gBluetoothConnectNotification = [IOBluetoothDevice
             registerForConnectNotifications:gBluetoothConnectObserver
@@ -925,6 +968,13 @@ int acu_init_menu(void) {
         gShieldBackgroundMenuItems = backgroundItems;
         shieldBackgroundRootItem.submenu = shieldBackgroundMenu;
         [menu addItem:shieldBackgroundRootItem];
+
+        gIdleDimmingMenuItem =
+            [[NSMenuItem alloc] initWithTitle:localized(@"menu.idle_dimming")
+                                      action:@selector(toggleIdleDimming:)
+                               keyEquivalent:@""];
+        gIdleDimmingMenuItem.target = gMenuTarget;
+        [menu addItem:gIdleDimmingMenuItem];
 
         gLidAutomationMenuItem =
             [[NSMenuItem alloc] initWithTitle:localized(
@@ -1045,6 +1095,7 @@ int acu_init_menu(void) {
             [ACUBluetoothConnectionDelegate new];
         update_bluetooth_presence_menu();
         update_shield_background_menu();
+        update_idle_dimming_menu();
         update_launch_at_login_menu();
         // 进程重启后立即恢复防锁屏的勾选状态（不必等子进程上报 awake）。
         if (acu_keep_awake_persisted()) {
@@ -3954,12 +4005,23 @@ int acu_restore_power_settings(void) {
         clear_display_brightness();
         [[NSUserDefaults standardUserDefaults]
             removeObjectForKey:ACUDimmedDisplaysKey];
+        [[NSUserDefaults standardUserDefaults] synchronize];
     }
     pthread_mutex_unlock(&gBrightnessMutex);
     if (restored) {
         set_shield_background_animation_enabled(YES);
     }
     return restored ? 1 : 0;
+}
+
+// Report whether any dimmed display recovery records are persisted.
+int acu_has_persisted_power_settings(void) {
+    @autoreleasepool {
+        [[NSUserDefaults standardUserDefaults] synchronize];
+        NSArray *items = [[NSUserDefaults standardUserDefaults]
+            objectForKey:ACUDimmedDisplaysKey];
+        return ([items isKindOfClass:[NSArray class]] && items.count > 0) ? 1 : 0;
+    }
 }
 
 // Restore brightness recorded by a previous process (Guardian killed,
@@ -4032,6 +4094,7 @@ int acu_restore_persisted_power_settings(void) {
             clear_display_brightness();
             [[NSUserDefaults standardUserDefaults]
                 removeObjectForKey:ACUDimmedDisplaysKey];
+            [[NSUserDefaults standardUserDefaults] synchronize];
         }
         pthread_mutex_unlock(&gBrightnessMutex);
         return restored ? 1 : 0;

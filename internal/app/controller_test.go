@@ -67,3 +67,53 @@ func TestShouldNotRestoreKeepAwakeDuringTransition(t *testing.T) {
 		t.Fatal("keep-awake resumed before protection started")
 	}
 }
+
+func TestShouldSchedulePowerRestoreStates(t *testing.T) {
+	tests := []struct {
+		name       string
+		controller Controller
+		want       bool
+	}{
+		{
+			name:       "idle controller",
+			controller: Controller{},
+			want:       true,
+		},
+		{
+			name: "keep-awake running",
+			controller: Controller{
+				child: &guardianProcess{mode: guardianModeKeepAwake},
+			},
+			want: true,
+		},
+		{
+			name: "protection active",
+			controller: Controller{
+				child: &guardianProcess{mode: guardianModeProtection},
+			},
+			want: false,
+		},
+		{
+			name: "pending protection",
+			controller: Controller{
+				pendingProtection: true,
+			},
+			want: false,
+		},
+		{
+			name: "quitting",
+			controller: Controller{
+				quitWhenDisabled: true,
+			},
+			want: false,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := test.controller.shouldSchedulePowerRestore(); got != test.want {
+				t.Fatalf("shouldSchedulePowerRestore() = %v, want %v", got, test.want)
+			}
+		})
+	}
+}
