@@ -1,29 +1,29 @@
 {
-  "version": "0.1.13",
-  "releaseUrl": "https://github.com/rectcircle/acu/releases/tag/v0.1.13",
+  "version": "0.1.14",
+  "releaseUrl": "https://github.com/rectcircle/acu/releases/tag/v0.1.14",
   "assets": [
     {
-      "name": "ACU-0.1.13-macos-universal.dmg",
-      "url": "https://github.com/rectcircle/acu/releases/download/v0.1.13/ACU-0.1.13-macos-universal.dmg",
-      "sha256": "56b7d9ff109a1f3e2192ca71776ec998156e5741c2c9caff64b15d8ab3e5e866",
-      "size": 5504569
+      "name": "ACU-0.1.14-macos-universal.dmg",
+      "url": "https://github.com/rectcircle/acu/releases/download/v0.1.14/ACU-0.1.14-macos-universal.dmg",
+      "sha256": "7f8dd065286d5e1efafb84d405e57ba379e46cac0a1fe40e0c08085a79f0cde1",
+      "size": 5512410
     },
     {
-      "name": "ACU-0.1.13-macos-universal.dmg.sha256",
-      "url": "https://github.com/rectcircle/acu/releases/download/v0.1.13/ACU-0.1.13-macos-universal.dmg.sha256",
-      "sha256": "a94c9a72c313d1b6e3d02e93cfc9f4f4d6c67568bf3e6591b489d38e6b42a2f6",
+      "name": "ACU-0.1.14-macos-universal.dmg.sha256",
+      "url": "https://github.com/rectcircle/acu/releases/download/v0.1.14/ACU-0.1.14-macos-universal.dmg.sha256",
+      "sha256": "6b7d2a4ed81b4090ddee54ced25b094c2ada57a502e7ce06e78bd243307ccae4",
       "size": 97
     },
     {
-      "name": "ACU-0.1.13-macos-universal.tar.gz",
-      "url": "https://github.com/rectcircle/acu/releases/download/v0.1.13/ACU-0.1.13-macos-universal.tar.gz",
-      "sha256": "f501005d00c119423ee3e2a7af7137c1b773309c2b53d59023b61b6d33ae8c19",
-      "size": 5080875
+      "name": "ACU-0.1.14-macos-universal.tar.gz",
+      "url": "https://github.com/rectcircle/acu/releases/download/v0.1.14/ACU-0.1.14-macos-universal.tar.gz",
+      "sha256": "8b6fe2b5890eb8fc2d4ea58b94bc5c5adcf679870ff6c8b36751bb1bbb116a5e",
+      "size": 5087157
     },
     {
-      "name": "ACU-0.1.13-macos-universal.tar.gz.sha256",
-      "url": "https://github.com/rectcircle/acu/releases/download/v0.1.13/ACU-0.1.13-macos-universal.tar.gz.sha256",
-      "sha256": "0fe96345540daec95e51cc2e27f38e43906e808d1472bfc1e0bfe717b6e01b5f",
+      "name": "ACU-0.1.14-macos-universal.tar.gz.sha256",
+      "url": "https://github.com/rectcircle/acu/releases/download/v0.1.14/ACU-0.1.14-macos-universal.tar.gz.sha256",
+      "sha256": "c0447c87d7c144ff0d1bdb0bdf0bf44ee4b18a258697752fe6c76730734a7ae3",
       "size": 100
     }
   ]

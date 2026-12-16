@@ -1,8 +1,8 @@
 cask "acu" do
-  version "0.1.13"
-  sha256 "f501005d00c119423ee3e2a7af7137c1b773309c2b53d59023b61b6d33ae8c19"
+  version "0.1.14"
+  sha256 "8b6fe2b5890eb8fc2d4ea58b94bc5c5adcf679870ff6c8b36751bb1bbb116a5e"
 
-  url "https://github.com/rectcircle/acu/releases/download/v#{version}/ACU-0.1.13-macos-universal.tar.gz"
+  url "https://github.com/rectcircle/acu/releases/download/v#{version}/ACU-0.1.14-macos-universal.tar.gz"
   name "ACU"
   desc "Keep automation sessions active and protected"
   homepage "https://github.com/rectcircle/acu"
